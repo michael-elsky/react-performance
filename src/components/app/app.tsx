@@ -35,49 +35,61 @@ export const App = () => {
   const years = useMemo(() => (data ? getAvailableYears(data) : []), [data]);
   const availableColumns = useMemo(() => getAvailableColumns(), []);
 
-  const handleSearch = useCallback(
-    (value: string) => {
-      setState({ ...state, searchQuery: value });
-    },
-    [state]
-  );
+  const handleSearch = useCallback((value: string) => {
+    setState((prevState) => {
+      return {
+        ...prevState,
+        searchQuery: value,
+      };
+    });
+  }, []);
 
-  const handleYearChange = useCallback(
-    (year: number) => {
-      setState({ ...state, selectedYear: year });
-    },
-    [state]
-  );
+  const handleYearChange = useCallback((year: number) => {
+    setState((prevState) => {
+      return {
+        ...prevState,
+        selectedYear: year,
+      };
+    });
+  }, []);
 
-  const handleSortFieldChange = useCallback(
-    (field: 'name' | 'population') => {
-      setState({ ...state, sortField: field });
-    },
-    [state]
-  );
+  const handleSortFieldChange = useCallback((field: 'name' | 'population') => {
+    setState((prevState) => {
+      return {
+        ...prevState,
+        sortField: field,
+      };
+    });
+  }, []);
 
   const handleSortOrderToggle = useCallback(() => {
-    setState({
-      ...state,
-      sortOrder: state.sortOrder === 'asc' ? 'desc' : 'asc',
+    setState((prevState) => {
+      return {
+        ...prevState,
+        sortOrder: prevState.sortOrder === 'asc' ? 'desc' : 'asc',
+      };
     });
-  }, [state]);
+  }, []);
 
-  const handleColumnToggle = useCallback(
-    (column: string) => {
-      setState({
-        ...state,
-        selectedColumns: state.selectedColumns.includes(column)
-          ? state.selectedColumns.filter((c) => c !== column)
-          : [...state.selectedColumns, column],
-      });
-    },
-    [state]
-  );
+  const handleColumnToggle = useCallback((column: string) => {
+    setState((prevState) => {
+      return {
+        ...prevState,
+        selectedColumns: prevState.selectedColumns.includes(column)
+          ? prevState.selectedColumns.filter((c) => c !== column)
+          : [...prevState.selectedColumns, column],
+      };
+    });
+  }, []);
 
   const handleModalToggle = useCallback(() => {
-    setState({ ...state, isColumnModalOpen: !state.isColumnModalOpen });
-  }, [state]);
+    setState((prevState) => {
+      return {
+        ...prevState,
+        isColumnModalOpen: !prevState.isColumnModalOpen,
+      };
+    });
+  }, []);
 
   if (isLoading) {
     return <LoadingSpinner />;
