@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useCo2Data } from '../../hooks/useCo2Data';
 import { LoadingSpinner } from '../loading-spinner/loading-spinner';
 import { SearchBar } from '../search-bar/search-bar';
@@ -32,40 +32,64 @@ export const App = () => {
     isColumnModalOpen: false,
   });
 
-  const years = data ? getAvailableYears(data) : [];
-  const availableColumns = getAvailableColumns();
+  const years = useMemo(() => (data ? getAvailableYears(data) : []), [data]);
+  const availableColumns = useMemo(() => getAvailableColumns(), []);
 
-  const handleSearch = (value: string) => {
-    setState({ ...state, searchQuery: value });
-  };
-
-  const handleYearChange = (year: number) => {
-    setState({ ...state, selectedYear: year });
-  };
-
-  const handleSortFieldChange = (field: 'name' | 'population') => {
-    setState({ ...state, sortField: field });
-  };
-
-  const handleSortOrderToggle = () => {
-    setState({
-      ...state,
-      sortOrder: state.sortOrder === 'asc' ? 'desc' : 'asc',
+  const handleSearch = useCallback((value: string) => {
+    setState((prevState) => {
+      return {
+        ...prevState,
+        searchQuery: value,
+      };
     });
-  };
+  }, []);
 
-  const handleColumnToggle = (column: string) => {
-    setState({
-      ...state,
-      selectedColumns: state.selectedColumns.includes(column)
-        ? state.selectedColumns.filter((c) => c !== column)
-        : [...state.selectedColumns, column],
+  const handleYearChange = useCallback((year: number) => {
+    setState((prevState) => {
+      return {
+        ...prevState,
+        selectedYear: year,
+      };
     });
-  };
+  }, []);
 
-  const handleModalToggle = () => {
-    setState({ ...state, isColumnModalOpen: !state.isColumnModalOpen });
-  };
+  const handleSortFieldChange = useCallback((field: 'name' | 'population') => {
+    setState((prevState) => {
+      return {
+        ...prevState,
+        sortField: field,
+      };
+    });
+  }, []);
+
+  const handleSortOrderToggle = useCallback(() => {
+    setState((prevState) => {
+      return {
+        ...prevState,
+        sortOrder: prevState.sortOrder === 'asc' ? 'desc' : 'asc',
+      };
+    });
+  }, []);
+
+  const handleColumnToggle = useCallback((column: string) => {
+    setState((prevState) => {
+      return {
+        ...prevState,
+        selectedColumns: prevState.selectedColumns.includes(column)
+          ? prevState.selectedColumns.filter((c) => c !== column)
+          : [...prevState.selectedColumns, column],
+      };
+    });
+  }, []);
+
+  const handleModalToggle = useCallback(() => {
+    setState((prevState) => {
+      return {
+        ...prevState,
+        isColumnModalOpen: !prevState.isColumnModalOpen,
+      };
+    });
+  }, []);
 
   if (isLoading) {
     return <LoadingSpinner />;
@@ -120,7 +144,6 @@ export const App = () => {
         selectedYear={state.selectedYear}
         sortField={state.sortField}
         sortOrder={state.sortOrder}
-        onYearChange={handleYearChange}
       />
 
       {/* Column Modal */}
